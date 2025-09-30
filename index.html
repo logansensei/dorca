@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Google Dork Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .input-wrapper label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #fff;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 12px 30px;
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .mode-btn.active {
+            background: #fff;
+            color: #667eea;
+            border-color: #fff;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            animation: fadeIn 0.8s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 48px rgba(0,0,0,0.2);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .category-icon {
+            font-size: 1.5em;
+        }
+
+        .category-title {
+            font-size: 1.1em;
+            font-weight: 700;
+        }
+
+        .dork-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .dork-btn {
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dork-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(5px);
+        }
+
+        .dork-btn:active {
+            transform: scale(0.98);
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.3);
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .results-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .result-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .result-query {
+            flex: 1;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            font-size: 0.95em;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .copy-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .search-btn {
+            background: #2196F3;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .clear-all {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .clear-all:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Advanced Google Dork Generator</h1>
+            <p>Professional Bug Bounty Reconnaissance Tool</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <label for="targetInput">🎯 Target Domain</label>
+                    <input type="text" id="targetInput" placeholder="example.com">
+                </div>
+                <div class="input-wrapper">
+                    <label for="keywordInput">🔑 Keyword (Optional)</label>
+                    <input type="text" id="keywordInput" placeholder="company name, product, etc.">
+                </div>
+            </div>
+            <div class="mode-toggle">
+                <button class="mode-btn active" data-mode="domain">Domain Mode</button>
+                <button class="mode-btn" data-mode="keyword">Keyword Mode</button>
+            </div>
+        </div>
+
+        <div class="categories">
+            <!-- Critical Information -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔴</span>
+                    <span class="category-title">Critical Secrets</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET intext:"api_key" OR intext:"apikey"' data-type="domain">
+                        API Keys <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"secret_key" OR intext:"secretkey"' data-type="domain">
+                        Secret Keys <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"access_token"' data-type="domain">
+                        Access Tokens <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"-----BEGIN RSA PRIVATE KEY-----"' data-type="domain">
+                        Private Keys <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"db_password" OR intext:"database_password"' data-type="domain">
+                        DB Passwords <span class="badge">CRITICAL</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cloud Storage -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">☁️</span>
+                    <span class="category-title">Cloud Storage</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:s3.amazonaws.com "TARGET"' data-type="keyword">
+                        AWS S3 Buckets <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:blob.core.windows.net "TARGET"' data-type="keyword">
+                        Azure Blob <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:drive.google.com "TARGET"' data-type="keyword">
+                        Google Drive <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:storage.googleapis.com "TARGET"' data-type="keyword">
+                        GCP Storage <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:dropbox.com "TARGET"' data-type="keyword">
+                        Dropbox <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Code Repositories -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">💻</span>
+                    <span class="category-title">Code Repositories</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:github.com "TARGET" "api_key"' data-type="keyword">
+                        GitHub API Keys <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:github.com "TARGET" "password"' data-type="keyword">
+                        GitHub Passwords <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:github.com "TARGET" ".env"' data-type="keyword">
+                        GitHub .env Files <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:gitlab.com "TARGET" "password"' data-type="keyword">
+                        GitLab Secrets <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:pastebin.com "TARGET"' data-type="keyword">
+                        Pastebin Leaks <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Configuration Files -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">⚙️</span>
+                    <span class="category-title">Config Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:env' data-type="domain">
+                        .env Files <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "config.php"' data-type="domain">
+                        config.php <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "config.json"' data-type="domain">
+                        config.json <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:conf OR ext:cfg' data-type="domain">
+                        Config Files <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".htaccess"' data-type="domain">
+                        .htaccess <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Database & SQL -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🗄️</span>
+                    <span class="category-title">Database Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:sql "INSERT INTO"' data-type="domain">
+                        SQL Dumps <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:sql "password"' data-type="domain">
+                        SQL with Passwords <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "backup.sql"' data-type="domain">
+                        SQL Backups <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:sql.gz OR ext:sql.tar.gz' data-type="domain">
+                        Compressed SQL <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "mongodb://"' data-type="domain">
+                        MongoDB URIs <span class="badge">CRITICAL</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Backup Files -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">💾</span>
+                    <span class="category-title">Backup Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:bak OR ext:backup' data-type="domain">
+                        Backup Files <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "backup.zip"' data-type="domain">
+                        Backup Archives <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:old OR ext:orig' data-type="domain">
+                        Old Files <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "website.zip"' data-type="domain">
+                        Website Backup <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"index of" "backup"' data-type="domain">
+                        Backup Directories <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dev/Staging -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🛠️</span>
+                    <span class="category-title">Dev Environments</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:dev.TARGET OR site:development.TARGET' data-type="domain">
+                        Dev Subdomains <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:staging.TARGET OR site:test.TARGET' data-type="domain">
+                        Staging/Test <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "phpinfo.php"' data-type="domain">
+                        PHP Info <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:".git"' data-type="domain">
+                        Exposed .git <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:".svn"' data-type="domain">
+                        Exposed .svn <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Panels -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">👤</span>
+                    <span class="category-title">Admin Panels</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"admin" OR inurl:"administrator"' data-type="domain">
+                        Admin Pages <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"admin login"' data-type="domain">
+                        Admin Login <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"dashboard"' data-type="domain">
+                        Dashboards <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"cpanel" OR inurl:"controlpanel"' data-type="domain">
+                        Control Panels <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"wp-admin"' data-type="domain">
+                        WordPress Admin <span class="badge">LOW</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Error Pages -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">⚠️</span>
+                    <span class="category-title">Errors & Debug</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "fatal error" OR "warning:"' data-type="domain">
+                        PHP Errors <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "SQL syntax" OR "mysql error"' data-type="domain">
+                        SQL Errors <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "stack trace" OR "traceback"' data-type="domain">
+                        Stack Traces <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:log' data-type="domain">
+                        Log Files <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"exception"' data-type="domain">
+                        Exceptions <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Directory Listings -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📂</span>
+                    <span class="category-title">Open Directories</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"index of"' data-type="domain">
+                        Index Of <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"index of" "backup"' data-type="domain">
+                        Backup Dirs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"index of" "uploads"' data-type="domain">
+                        Upload Dirs <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"index of" "logs"' data-type="domain">
+                        Log Dirs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"index of" "config"' data-type="domain">
+                        Config Dirs <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- API Documentation -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📡</span>
+                    <span class="category-title">API Endpoints</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/api/v1" OR inurl:"/api/v2"' data-type="domain">
+                        API Versions <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"swagger" OR inurl:"swagger-ui"' data-type="domain">
+                        Swagger UI <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/graphql" OR inurl:"/graphiql"' data-type="domain">
+                        GraphQL <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/api-docs"' data-type="domain">
+                        API Docs <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:wadl OR ext:wsdl' data-type="domain">
+                        WADL/WSDL <span class="badge">LOW</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Open Redirects -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔀</span>
+                    <span class="category-title">Redirect Params</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"redirect=" OR inurl:"redir="' data-type="domain">
+                        Redirect Params <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"url=" OR inurl:"link="' data-type="domain">
+                        URL Params <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"next=" OR inurl:"return="' data-type="domain">
+                        Next/Return <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"goto=" OR inurl:"target="' data-type="domain">
+                        Goto/Target <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"callback=" OR inurl:"redirect_uri="' data-type="domain">
+                        OAuth Params <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sensitive Documents -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📄</span>
+                    <span class="category-title">Sensitive Docs</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:pdf "confidential" OR "internal use only"' data-type="domain">
+                        Confidential PDFs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:docx "confidential"' data-type="domain">
+                        Confidential Docs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:xlsx "salary" OR "compensation"' data-type="domain">
+                        Salary Sheets <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:csv "email" "password"' data-type="domain">
+                        CSV Credentials <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"Not for Public Release"' data-type="domain">
+                        Private Docs <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Email & User Data -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📧</span>
+                    <span class="category-title">Email & Users</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET intext:"@TARGET"' data-type="domain">
+                        Email Addresses <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:csv "email"' data-type="domain">
+                        Email Lists <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:xlsx "username" "password"' data-type="domain">
+                        User Credentials <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "SSN" OR "social security"' data-type="domain">
+                        PII Data <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:csv "phone number"' data-type="domain">
+                        Phone Lists <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SSRF & XXE -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🎯</span>
+                    <span class="category-title">SSRF Endpoints</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"url=" -inurl:"https://"' data-type="domain">
+                        SSRF URL Params <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"uri=" OR inurl:"path="' data-type="domain">
+                        URI/Path Params <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"fetch=" OR inurl:"proxy="' data-type="domain">
+                        Fetch/Proxy <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"xml" OR inurl:"parse"' data-type="domain">
+                        XML Processing <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"import" OR inurl:"convert"' data-type="domain">
+                        Import/Convert <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- WordPress -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔌</span>
+                    <span class="category-title">WordPress</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"wp-content"' data-type="domain">
+                        WP Content <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "wp-config.php.bak"' data-type="domain">
+                        WP Config Backup <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "/wp-json/wp/v2/users"' data-type="domain">
+                        WP Users API <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"Index of" "wp-content/plugins"' data-type="domain">
+                        Plugin Directory <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "/wp-content/debug.log"' data-type="domain">
+                        WP Debug Log <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- XSS & Injection -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">💉</span>
+                    <span class="category-title">XSS Points</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"search?q="' data-type="domain">
+                        Search Pages <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"contact" OR inurl:"feedback"' data-type="domain">
+                        Contact Forms <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"upload" OR intext:"choose file"' data-type="domain">
+                        File Upload <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"comment" OR intext:"post comment"' data-type="domain">
+                        Comment Sections <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"register" OR inurl:"signup"' data-type="domain">
+                        Registration Forms <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Password Reset -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔑</span>
+                    <span class="category-title">Auth & Sessions</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"reset" OR inurl:"forgot"' data-type="domain">
+                        Password Reset <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"token=" inurl:"reset"' data-type="domain">
+                        Reset Tokens <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"session=" OR inurl:"sessionid="' data-type="domain">
+                        Session IDs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"id=" OR inurl:"userid="' data-type="domain">
+                        User IDs <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"access_token="' data-type="domain">
+                        Access Tokens <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Third-Party Services -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔗</span>
+                    <span class="category-title">Third-Party</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:slack.com "TARGET"' data-type="keyword">
+                        Slack Workspaces <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:trello.com "TARGET"' data-type="keyword">
+                        Trello Boards <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:*.atlassian.net "TARGET"' data-type="keyword">
+                        Jira/Confluence <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:asana.com "TARGET"' data-type="keyword">
+                        Asana Projects <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:":8080" "Jenkins"' data-type="domain">
+                        Jenkins CI <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Apps -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📱</span>
+                    <span class="category-title">Mobile Apps</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:apk' data-type="domain">
+                        APK Files <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:ipa' data-type="domain">
+                        IPA Files <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "AndroidManifest.xml"' data-type="domain">
+                        Android Manifest <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "Info.plist"' data-type="domain">
+                        iOS Info.plist <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "app.config" OR "mobile.config"' data-type="domain">
+                        Mobile Config <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Subdomain Enumeration -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🌐</span>
+                    <span class="category-title">Subdomains</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:*.TARGET' data-type="domain">
+                        All Subdomains <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:*.TARGET -www' data-type="domain">
+                        Subdomains (No WWW) <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:*.*.TARGET' data-type="domain">
+                        Nested Subdomains <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "powered by" OR "built with"' data-type="domain">
+                        Tech Stack <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:api.TARGET OR site:app.TARGET' data-type="domain">
+                        API/App Subdomains <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- JWT & Tokens -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🎫</span>
+                    <span class="category-title">Tokens & Keys</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "eyJhbGciOi"' data-type="domain">
+                        JWT Tokens <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "AIzaSy"' data-type="domain">
+                        Google API Keys <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "AKIA"' data-type="domain">
+                        AWS Access Keys <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "sk_live_"' data-type="domain">
+                        Stripe Live Keys <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "ghp_" OR "gho_"' data-type="domain">
+                        GitHub Tokens <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SMTP & Mail -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">✉️</span>
+                    <span class="category-title">SMTP Configs</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "SMTP_PASSWORD" OR "MAIL_PASSWORD"' data-type="domain">
+                        SMTP Passwords <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "SMTP_USERNAME" OR "MAIL_USERNAME"' data-type="domain">
+                        SMTP Usernames <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "smtp.gmail.com" intext:"password"' data-type="domain">
+                        Gmail SMTP <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "mail.host" intext:"password"' data-type="domain">
+                        Mail Hosts <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "SMTP_HOST" OR "MAIL_HOST"' data-type="domain">
+                        Mail Server Config <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SSH & Keys -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔐</span>
+                    <span class="category-title">SSH & Certs</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "-----BEGIN DSA PRIVATE KEY-----"' data-type="domain">
+                        DSA Keys <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "-----BEGIN OPENSSH PRIVATE KEY-----"' data-type="domain">
+                        OpenSSH Keys <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET filetype:pem "PRIVATE KEY"' data-type="domain">
+                        PEM Files <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:ppk "PuTTY-User-Key-File"' data-type="domain">
+                        PuTTY Keys <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "-----BEGIN PGP PRIVATE KEY BLOCK-----"' data-type="domain">
+                        PGP Keys <span class="badge">CRITICAL</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 1: Forgotten Files -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">👻</span>
+                    <span class="category-title">Forgotten Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:txt intext:"password" OR intext:"credential"' data-type="domain">
+                        Password TXT Files <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "credentials.txt" OR "passwords.txt"' data-type="domain">
+                        Credential Files <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:log intext:"username" intext:"password"' data-type="domain">
+                        Auth Logs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "server.key" OR "privatekey.key"' data-type="domain">
+                        Server Keys <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:log intext:"API" intext:"key"' data-type="domain">
+                        API Key Logs <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 2: Developer Artifacts -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🧪</span>
+                    <span class="category-title">Dev Artifacts</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "TODO:" OR "FIXME:" OR "HACK:"' data-type="domain">
+                        Code Comments <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:txt "username" "password" "test"' data-type="domain">
+                        Test Credentials <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"phpinfo.php" OR inurl:"info.php"' data-type="domain">
+                        PHP Info Pages <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:swp OR ext:swo' data-type="domain">
+                        Vim Swap Files <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".DS_Store"' data-type="domain">
+                        MacOS DS_Store <span class="badge">LOW</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 3: Old & Abandoned -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🏚️</span>
+                    <span class="category-title">Old Pages</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"old" OR inurl:"archive"' data-type="domain">
+                        Old/Archive Pages <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "deprecated" OR "legacy"' data-type="domain">
+                        Deprecated Features <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"v1" OR inurl:"version1"' data-type="domain">
+                        Old API Versions <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"coming soon" OR intitle:"under construction"' data-type="domain">
+                        WIP Pages <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "this page is no longer maintained"' data-type="domain">
+                        Unmaintained Pages <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 4: Internal Tools -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔧</span>
+                    <span class="category-title">Internal Tools</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"internal" OR inurl:"employee"' data-type="domain">
+                        Internal Portals <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "intranet" OR "staff only"' data-type="domain">
+                        Intranet Pages <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"monitoring" OR inurl:"metrics"' data-type="domain">
+                        Monitoring Tools <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "grafana" OR "kibana" OR "prometheus"' data-type="domain">
+                        Analytics Dashboards <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:":3000" OR inurl:":8000" OR inurl:":9000"' data-type="domain">
+                        Dev Ports <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 5: Temporary Files -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">⏱️</span>
+                    <span class="category-title">Temp Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:tmp OR ext:temp OR ext:cache' data-type="domain">
+                        Temp Files <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "~" ext:php OR ext:asp OR ext:jsp' data-type="domain">
+                        Backup Source Files <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:php.bak OR ext:php.old OR ext:php~' data-type="domain">
+                        PHP Backups <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "copy of" OR "copy_of"' data-type="domain">
+                        File Copies <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"temp" OR inurl:"tmp"' data-type="domain">
+                        Temp Directories <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 6: Docker & Container -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🐳</span>
+                    <span class="category-title">Containers</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "Dockerfile"' data-type="domain">
+                        Dockerfiles <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "docker-compose.yml"' data-type="domain">
+                        Docker Compose <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".dockerignore"' data-type="domain">
+                        Docker Ignore <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "kubernetes" ext:yml OR ext:yaml' data-type="domain">
+                        K8s Configs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".env.docker" OR ".env.local"' data-type="domain">
+                        Container ENV <span class="badge">CRITICAL</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 7: CI/CD Exposure -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">⚡</span>
+                    <span class="category-title">CI/CD Configs</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ".travis.yml"' data-type="domain">
+                        Travis CI <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".gitlab-ci.yml"' data-type="domain">
+                        GitLab CI <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".circleci" OR "circle.yml"' data-type="domain">
+                        CircleCI <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "Jenkinsfile" OR "jenkins.yml"' data-type="domain">
+                        Jenkins Config <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".github/workflows"' data-type="domain">
+                        GitHub Actions <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 8: Package Managers -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📦</span>
+                    <span class="category-title">Package Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "package.json"' data-type="domain">
+                        NPM Package <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "composer.json"' data-type="domain">
+                        Composer Package <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "requirements.txt"' data-type="domain">
+                        Python Requirements <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "Gemfile" OR "Gemfile.lock"' data-type="domain">
+                        Ruby Gems <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "yarn.lock" OR "package-lock.json"' data-type="domain">
+                        Lock Files <span class="badge">LOW</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 9: Source Maps -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🗺️</span>
+                    <span class="category-title">Source Maps</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:map' data-type="domain">
+                        Source Maps <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "main.js.map" OR "app.js.map"' data-type="domain">
+                        JS Source Maps <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "bundle.js.map"' data-type="domain">
+                        Bundle Maps <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:ts OR ext:tsx' data-type="domain">
+                        TypeScript Source <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "sourceMappingURL"' data-type="domain">
+                        Map References <span class="badge">LOW</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 10: Webpack & Build -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🏗️</span>
+                    <span class="category-title">Build Artifacts</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "webpack.config.js"' data-type="domain">
+                        Webpack Config <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".babelrc" OR "babel.config.js"' data-type="domain">
+                        Babel Config <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "tsconfig.json"' data-type="domain">
+                        TypeScript Config <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "gulpfile.js" OR "Gruntfile.js"' data-type="domain">
+                        Task Runners <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"index of" "node_modules"' data-type="domain">
+                        Exposed Modules <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 11: Database Dumps -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">💽</span>
+                    <span class="category-title">DB Dumps</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "dump.sql" OR "database_dump.sql"' data-type="domain">
+                        Named Dumps <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:sql intext:"CREATE DATABASE"' data-type="domain">
+                        DB Creation Scripts <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:sql.gz intext:"mysqldump"' data-type="domain">
+                        MySQL Dumps <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "pgdump" OR "pg_dump"' data-type="domain">
+                        PostgreSQL Dumps <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"SQLite format 3"' data-type="domain">
+                        SQLite DBs <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 12: Testing Files -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🧬</span>
+                    <span class="category-title">Test Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"test.php" OR inurl:"testing.php"' data-type="domain">
+                        Test Scripts <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "phpunit.xml" OR ".phpunit.result.cache"' data-type="domain">
+                        PHPUnit Config <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "jest.config.js" OR ".jestrc"' data-type="domain">
+                        Jest Config <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"spec.js" OR inurl:"test.js"' data-type="domain">
+                        Test Suites <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".coverage" OR "coverage.xml"' data-type="domain">
+                        Code Coverage <span class="badge">LOW</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 13: Editor Configs -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📝</span>
+                    <span class="category-title">Editor Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ".vscode" OR "settings.json"' data-type="domain">
+                        VS Code Settings <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".idea" OR "workspace.xml"' data-type="domain">
+                        IntelliJ IDEA <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".editorconfig"' data-type="domain">
+                        Editor Config <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".sublime-project" OR ".sublime-workspace"' data-type="domain">
+                        Sublime Text <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:swp OR ext:swo OR ext:swn' data-type="domain">
+                        Editor Swap <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 14: Misconfigured Robots -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🤖</span>
+                    <span class="category-title">Robots & Sitemaps</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "robots.txt" intext:"Disallow:"' data-type="domain">
+                        Robots.txt <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "sitemap.xml"' data-type="domain">
+                        Sitemap XML <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"sitemap" ext:xml' data-type="domain">
+                        All Sitemaps <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "security.txt" OR ".well-known/security.txt"' data-type="domain">
+                        Security.txt <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".well-known" inurl:"openid-configuration"' data-type="domain">
+                        OIDC Config <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 15: Debug & Profiler -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🐞</span>
+                    <span class="category-title">Debug/Profiler</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "debug=true" OR "debug=1"' data-type="domain">
+                        Debug Mode <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"debug" OR inurl:"debugger"' data-type="domain">
+                        Debug Pages <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "xdebug" OR "var_dump" OR "print_r"' data-type="domain">
+                        PHP Debug Output <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"_profiler" OR inurl:"profiler/"' data-type="domain">
+                        Symfony Profiler <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "Laravel" intext:"APP_DEBUG" intext:"true"' data-type="domain">
+                        Laravel Debug <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 16: Credentials in URLs -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔗</span>
+                    <span class="category-title">URL Credentials</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"@" inurl:"://"' data-type="domain">
+                        URL Auth Format <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"user=" inurl:"pass="' data-type="domain">
+                        URL Parameters <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"username:" OR inurl:"password:"' data-type="domain">
+                        Hardcoded Creds <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"ftp://" OR inurl:"sftp://"' data-type="domain">
+                        FTP URLs <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"mysql://" OR inurl:"pgsql://"' data-type="domain">
+                        DB Connection URLs <span class="badge">CRITICAL</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 17: Leaked Invoices & Docs -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🧾</span>
+                    <span class="category-title">Financial Docs</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:pdf "invoice"' data-type="domain">
+                        Invoices <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:xlsx "budget" OR "financial"' data-type="domain">
+                        Financial Sheets <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "purchase order" OR "PO number"' data-type="domain">
+                        Purchase Orders <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:pdf "quote" OR "quotation"' data-type="domain">
+                        Quotes <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "bank account" OR "routing number"' data-type="domain">
+                        Banking Info <span class="badge">CRITICAL</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 18: Webcam & IoT -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📹</span>
+                    <span class="category-title">Webcam/IoT</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='inurl:"/view/view.shtml" "TARGET"' data-type="keyword">
+                        IP Cameras <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='inurl:"CgiStart?page=" "TARGET"' data-type="keyword">
+                        Security Cameras <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='intitle:"webcamXP 5" "TARGET"' data-type="keyword">
+                        WebcamXP <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='inurl:":8080/cam" "TARGET"' data-type="keyword">
+                        Cam Servers <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='intitle:"Network Camera" "TARGET"' data-type="keyword">
+                        Network Cams <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 19: Excel Macros -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📊</span>
+                    <span class="category-title">Excel Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:xls OR ext:xlsx "macro"' data-type="domain">
+                        Excel Macros <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:xlsm' data-type="domain">
+                        Macro-Enabled Excel <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:xlsx "pivot table"' data-type="domain">
+                        Pivot Tables <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:csv intext:"username,password"' data-type="domain">
+                        CSV User Data <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:ods' data-type="domain">
+                        OpenOffice Sheets <span class="badge">LOW</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 20: VPN & Network Configs -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🌐</span>
+                    <span class="category-title">VPN Configs</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:ovpn' data-type="domain">
+                        OpenVPN Configs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:pcf "cisco"' data-type="domain">
+                        Cisco VPN <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "vpn" ext:conf OR ext:config' data-type="domain">
+                        VPN Configs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:rdp' data-type="domain">
+                        RDP Files <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "wireguard" ext:conf' data-type="domain">
+                        WireGuard Configs <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 21: Backup Schedules -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">⏰</span>
+                    <span class="category-title">Cron & Schedules</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "crontab" OR "cron.daily"' data-type="domain">
+                        Cron Jobs <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:sh "backup" OR "dump"' data-type="domain">
+                        Backup Scripts <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:bat OR ext:cmd "backup"' data-type="domain">
+                        Windows Scripts <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "scheduled task" OR "task scheduler"' data-type="domain">
+                        Scheduled Tasks <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:ps1 "backup"' data-type="domain">
+                        PowerShell Backup <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 22: Terraform & IaC -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🏗️</span>
+                    <span class="category-title">Infrastructure</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:tf' data-type="domain">
+                        Terraform Files <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "terraform.tfstate"' data-type="domain">
+                        Terraform State <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "cloudformation" ext:yml OR ext:json' data-type="domain">
+                        CloudFormation <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:yaml "ansible"' data-type="domain">
+                        Ansible Playbooks <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "Vagrantfile"' data-type="domain">
+                        Vagrant Files <span class="badge">LOW</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 23: Penetration Testing -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🎯</span>
+                    <span class="category-title">Pentest Reports</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:pdf "penetration test" OR "pentest"' data-type="domain">
+                        Pentest Reports <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "vulnerability assessment" ext:pdf' data-type="domain">
+                        Vuln Assessments <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "security audit" ext:pdf OR ext:docx' data-type="domain">
+                        Security Audits <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "red team" OR "blue team" ext:pdf' data-type="domain">
+                        Team Reports <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"executive summary" "vulnerabilities"' data-type="domain">
+                        Exec Summaries <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 24: License Keys -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔑</span>
+                    <span class="category-title">License Keys</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "license key" OR "product key"' data-type="domain">
+                        Software Keys <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "activation key" OR "registration key"' data-type="domain">
+                        Activation Keys <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:lic OR ext:key' data-type="domain">
+                        License Files <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "serial number" intext:"software"' data-type="domain">
+                        Serial Numbers <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".pfx" OR ".p12"' data-type="domain">
+                        Digital Certificates <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 25: GraphQL Introspection -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔍</span>
+                    <span class="category-title">GraphQL</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/graphql" intext:"Playground"' data-type="domain">
+                        GraphQL Playground <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/graphiql"' data-type="domain">
+                        GraphiQL Interface <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/altair"' data-type="domain">
+                        Altair Client <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"__schema" OR "__type"' data-type="domain">
+                        Schema Exposure <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "/v1/graphql" OR "/api/graphql"' data-type="domain">
+                        GraphQL Endpoints <span class="badge">LOW</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 26: Postman Collections -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📮</span>
+                    <span class="category-title">API Collections</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:json "postman"' data-type="domain">
+                        Postman Collections <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:getpostman.com "TARGET"' data-type="keyword">
+                        Public Postman <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "collection.json" OR "environment.json"' data-type="domain">
+                        API Configs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:har' data-type="domain">
+                        HTTP Archives <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "insomnia.json" OR ".insomnia"' data-type="domain">
+                        Insomnia Exports <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 27: Server Status Pages -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📊</span>
+                    <span class="category-title">Status Pages</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/server-status"' data-type="domain">
+                        Apache Status <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/nginx_status"' data-type="domain">
+                        Nginx Status <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/status" intitle:"status"' data-type="domain">
+                        Generic Status <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/health" OR inurl:"/healthcheck"' data-type="domain">
+                        Health Endpoints <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"/metrics" OR inurl:"/actuator"' data-type="domain">
+                        Metrics Endpoints <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 28: Email Templates -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">📬</span>
+                    <span class="category-title">Email Templates</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET inurl:"email" ext:html OR ext:htm' data-type="domain">
+                        Email HTML <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "email template" OR "mail template"' data-type="domain">
+                        Template Files <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"unsubscribe" inurl:"token="' data-type="domain">
+                        Unsubscribe Links <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "reset password" inurl:"token="' data-type="domain">
+                        Reset Tokens <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intext:"verify email" inurl:"code="' data-type="domain">
+                        Verification Links <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 29: Blockchain & Crypto -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">₿</span>
+                    <span class="category-title">Crypto/Blockchain</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET "private key" "bitcoin" OR "ethereum"' data-type="domain">
+                        Crypto Keys <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "seed phrase" OR "mnemonic"' data-type="domain">
+                        Seed Phrases <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "wallet.dat"' data-type="domain">
+                        Wallet Files <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:json "keystore"' data-type="domain">
+                        Keystore Files <span class="badge">CRITICAL</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "web3" intext:"private_key"' data-type="domain">
+                        Web3 Configs <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 30: Session Storage -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">💾</span>
+                    <span class="category-title">Session Files</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:session' data-type="domain">
+                        Session Files <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "PHPSESSID" OR "JSESSIONID"' data-type="domain">
+                        Session IDs <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:cookie OR ext:cookies' data-type="domain">
+                        Cookie Files <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "SESSION_ID" OR "session_token"' data-type="domain">
+                        Session Tokens <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET intitle:"index of" "sessions"' data-type="domain">
+                        Session Directory <span class="badge">HIGH</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 31: Forensics & Incident Response -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔬</span>
+                    <span class="category-title">Forensics</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:pcap OR ext:pcapng' data-type="domain">
+                        Packet Captures <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "incident report" ext:pdf' data-type="domain">
+                        Incident Reports <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:evtx OR ext:evt' data-type="domain">
+                        Windows Event Logs <span class="badge">MED</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "memory dump" OR "core dump"' data-type="domain">
+                        Memory Dumps <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:dmp' data-type="domain">
+                        Dump Files <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden Gems 32: Certificate & SSL -->
+            <div class="category-card">
+                <div class="category-header">
+                    <span class="category-icon">🔒</span>
+                    <span class="category-title">SSL/TLS Certs</span>
+                </div>
+                <div class="dork-buttons">
+                    <button class="dork-btn" data-dork='site:TARGET ext:crt OR ext:cer' data-type="domain">
+                        Certificate Files <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:csr' data-type="domain">
+                        CSR Files <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET "-----BEGIN CERTIFICATE-----"' data-type="domain">
+                        PEM Certificates <span class="badge">LOW</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ext:jks OR ext:keystore' data-type="domain">
+                        Java Keystores <span class="badge">HIGH</span>
+                    </button>
+                    <button class="dork-btn" data-dork='site:TARGET ".p7b" OR ".p7c"' data-type="domain">
+                        PKCS#7 Files <span class="badge">MED</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <h2 style="margin-bottom: 20px;">🎯 Generated Dorks</h2>
+            <div id="resultsList"></div>
+            <button class="clear-all" onclick="clearResults()">Clear All Results</button>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'domain';
+        let results = [];
+
+        // Mode toggle
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMode = this.dataset.mode;
+            });
+        });
+
+        // Dork button click handler
+        document.querySelectorAll('.dork-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const dorkTemplate = this.dataset.dork;
+                const dorkType = this.dataset.type;
+                
+                let target;
+                if (dorkType === 'domain') {
+                    target = document.getElementById('targetInput').value.trim();
+                    if (!target) {
+                        showToast('Please enter a target domain!', 'error');
+                        return;
+                    }
+                } else {
+                    // For keyword-based dorks, use keyword if available, otherwise domain
+                    const keyword = document.getElementById('keywordInput').value.trim();
+                    target = keyword || document.getElementById('targetInput').value.trim();
+                    if (!target) {
+                        showToast('Please enter a target domain or keyword!', 'error');
+                        return;
+                    }
+                }
+
+                const dork = dorkTemplate.replace(/TARGET/g, target);
+                addResult(dork);
+                showToast('Dork generated successfully!');
+            });
+        });
+
+        function addResult(dork) {
+            results.push(dork);
+            renderResults();
+        }
+
+        function renderResults() {
+            const resultsList = document.getElementById('resultsList');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            if (results.length === 0) {
+                resultsSection.classList.remove('active');
+                return;
+            }
+
+            resultsSection.classList.add('active');
+            resultsList.innerHTML = results.map((dork, index) => `
+                <div class="result-item">
+                    <div class="result-query">${dork}</div>
+                    <div class="result-actions">
+                        <button class="action-btn copy-btn" onclick="copyDork(${index})">📋 Copy</button>
+                        <button class="action-btn search-btn" onclick="searchDork(${index})">🔍 Search</button>
+                    </div>
+                </div>
+            `).join('');
